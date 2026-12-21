@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.72"
+        android:scaleY="0.72"
+        android:translateX="15.12"
+        android:translateY="15.12">
+        <!-- Receipt top -->
+        <path
+            android:fillColor="#000000"
+            android:pathData="M41,22L67,22L67,38L41,38Z" />
+        <!-- Bag body with M cutout implied by outer stroke & bold strokes -->
+        <path
+            android:fillColor="#000000"
+            android:pathData="M28,40C24.7,40 22,42.7 22,46L22,82C22,85.3 24.7,88 28,88L80,88C83.3,88 86,85.3 86,82L86,46C86,42.7 83.3,40 80,40L72,40L72,72L64,72L64,53L54,62L44,53L44,72L36,72L36,40Z" />
+    </group>
+</vector>

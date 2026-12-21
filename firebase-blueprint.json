@@ -1,0 +1,483 @@
+{
+  "entities": {
+    "UserRecord": {
+      "title": "UserRecord",
+      "description": "Single-shop authenticated user account with server-controlled role and account status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching the document ID." },
+        "name": { "type": "string", "description": "Display name." },
+        "email": { "type": "string", "description": "Verified email address." },
+        "phone": { "type": "string", "description": "Optional phone number." },
+        "role": { "type": "string", "enum": ["ADMIN", "SELLER", "CUSTOMER"], "description": "Trusted role controlled by Admin bootstrap or backend." },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "DEACTIVATED"], "description": "Active or revoked status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()." },
+        "lastLoginAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "email", "role", "accountStatus", "createdAt", "updatedAt", "lastLoginAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted single-shop owner admin marker created once during owner bootstrap.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "bootstrappedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "email", "bootstrappedAt"]
+    },
+    "ShopConfig": {
+      "title": "ShopConfig",
+      "description": "Single-shop profile, settings, business hours, and one-time bootstrap lock.",
+      "type": "object",
+      "properties": {
+        "shopName": { "type": "string" },
+        "currency": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "taxRateBps": { "type": "integer" },
+        "ownerUid": { "type": "string" },
+        "initialized": { "type": "boolean" },
+        "receiptFooter": { "type": "string" },
+        "openingHours": { "type": "string" },
+        "allowNegativeStock": { "type": "boolean" },
+        "maxSellerDiscountPercent": { "type": "integer" },
+        "requireCustomerOnCredit": { "type": "boolean" },
+        "printerWidthMm": { "type": "integer", "enum": [58, 80] },
+        "notificationsEnabled": { "type": "boolean" },
+        "deliveryFeePaisa": { "type": "integer" },
+        "freeDeliveryAbovePaisa": { "type": "integer" },
+        "supportPhone": { "type": "string" },
+        "supportWhatsApp": { "type": "string" },
+        "paymentInstructionsBank": { "type": "string" },
+        "paymentInstructionsJazzCash": { "type": "string" },
+        "paymentInstructionsEasypaisa": { "type": "string" },
+        "stockPolicy": { "type": "string", "enum": ["ON_CONFIRM", "ON_SUBMIT"] },
+        "enabledOnlinePaymentMethods": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()." }
+      },
+      "required": ["updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product category in the shared single-shop catalogue.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "active", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Public catalogue product record. Private cost prices live in productPricing.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "sku": { "type": "string" },
+        "barcode": { "type": "string" },
+        "sellingPricePaisa": { "type": "integer" },
+        "stockQuantity": { "type": "integer" },
+        "unit": { "type": "string" },
+        "sizes": { "type": "array" },
+        "colors": { "type": "array" },
+        "imageUrls": { "type": "array" },
+        "lowStockThreshold": { "type": "integer" },
+        "taxRateBps": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "categoryId", "sku", "sellingPricePaisa", "stockQuantity", "unit", "lowStockThreshold", "taxRateBps", "active", "createdAt", "updatedAt"]
+    },
+    "ProductPricing": {
+      "title": "ProductPricing",
+      "description": "Restricted wholesale/cost pricing hidden from customer reads.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "costPricePaisa": { "type": "integer" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "costPricePaisa", "updatedBy", "updatedAt"]
+    },
+    "ProductVariant": {
+      "title": "ProductVariant",
+      "description": "Size/color variant with variant-level selling price and stock.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "sku": { "type": "string" },
+        "barcode": { "type": "string" },
+        "size": { "type": "string" },
+        "color": { "type": "string" },
+        "sellingPricePaisa": { "type": "integer" },
+        "stockQuantity": { "type": "integer" },
+        "lowStockThreshold": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "sku", "sellingPricePaisa", "stockQuantity", "lowStockThreshold", "active", "createdAt", "updatedAt"]
+    },
+    "InventoryMovement": {
+      "title": "InventoryMovement",
+      "description": "Append-only stock ledger movement record.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "variantId": { "type": "string" },
+        "delta": { "type": "integer" },
+        "reason": { "type": "string", "enum": ["SALE", "RESTOCK", "ADJUSTMENT", "STOCK_OUT", "RETURN", "DAMAGE", "LOST", "OPENING"] },
+        "referenceId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "operationId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "delta", "reason", "actorId", "operationId", "createdAt"]
+    },
+    "Seller": {
+      "title": "Seller",
+      "description": "Shop employee record with permissions and employment status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "permissions": { "type": "array" },
+        "employmentStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED", "TERMINATED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "permissions", "employmentStatus", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Private customer profile and delivery address isolated from other customers.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Central shop order for POS and online channels.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "assignedSellerId": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "deliveryAddress": { "type": "string" },
+        "deliveryCity": { "type": "string" },
+        "deliveryNotes": { "type": "string" },
+        "deliveryFeePaisa": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "COD", "CARD", "BANK_TRANSFER", "JAZZCASH", "EASYPAISA", "CHEQUE", "OTHER"] },
+        "paymentReference": { "type": "string" },
+        "paymentProofNote": { "type": "string" },
+        "cancellationReason": { "type": "string" },
+        "stockDeducted": { "type": "boolean" },
+        "channel": { "type": "string", "enum": ["POS", "ONLINE"] },
+        "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "PROCESSING", "READY", "OUT_FOR_DELIVERY", "COMPLETED", "CANCELLED", "RETURNED"] },
+        "paymentStatus": { "type": "string", "enum": ["UNPAID", "PARTIAL", "PAID", "PENDING_VERIFICATION", "REJECTED", "REFUNDED"] },
+        "subtotalPaisa": { "type": "integer" },
+        "taxPaisa": { "type": "integer" },
+        "discountPaisa": { "type": "integer" },
+        "discountType": { "type": "string" },
+        "totalPaisa": { "type": "integer" },
+        "amountPaidPaisa": { "type": "integer" },
+        "balanceDuePaisa": { "type": "integer" },
+        "notes": { "type": "string" },
+        "operationId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "channel", "status", "paymentStatus", "subtotalPaisa", "taxPaisa", "discountPaisa", "totalPaisa", "operationId", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Immutable line item belonging to an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "productId": { "type": "string" },
+        "variantId": { "type": "string" },
+        "productName": { "type": "string" },
+        "unitPricePaisa": { "type": "integer" },
+        "costPriceSnapshotPaisa": { "type": "integer" },
+        "quantity": { "type": "integer" },
+        "taxRateBps": { "type": "integer" },
+        "lineTotalPaisa": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerId", "productId", "productName", "unitPricePaisa", "quantity", "taxRateBps", "lineTotalPaisa", "createdAt"]
+    },
+    "OrderStatusEvent": {
+      "title": "OrderStatusEvent",
+      "description": "Append-only order status history transition record.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "fromStatus": { "type": "string" },
+        "toStatus": { "type": "string" },
+        "actorId": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "fromStatus", "toStatus", "actorId", "createdAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Immutable financial invoice record in integer paisa.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "subtotalPaisa": { "type": "integer" },
+        "taxPaisa": { "type": "integer" },
+        "discountPaisa": { "type": "integer" },
+        "totalPaisa": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ISSUED", "PAID", "VOID"] },
+        "operationId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerId", "invoiceNumber", "subtotalPaisa", "taxPaisa", "discountPaisa", "totalPaisa", "status", "operationId", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Immutable payment record in integer paisa with idempotency operationId.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "invoiceId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "recordedBy": { "type": "string" },
+        "amountPaisa": { "type": "integer" },
+        "method": { "type": "string", "enum": ["CASH", "COD", "CARD", "BANK_TRANSFER", "JAZZCASH", "EASYPAISA", "CHEQUE", "OTHER"] },
+        "reference": { "type": "string" },
+        "proofNote": { "type": "string" },
+        "status": { "type": "string", "enum": ["VERIFIED", "PENDING", "REJECTED", "REFUNDED"] },
+        "operationId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerId", "recordedBy", "amountPaisa", "method", "operationId", "createdAt"]
+    },
+    "CustomerLedgerEntry": {
+      "title": "CustomerLedgerEntry",
+      "description": "Append-only credit/debit ledger record for a customer.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "entryType": { "type": "string", "enum": ["INVOICE", "PAYMENT", "ADJUSTMENT", "REFUND"] },
+        "amountPaisa": { "type": "integer" },
+        "balanceAfterPaisa": { "type": "integer" },
+        "referenceId": { "type": "string" },
+        "operationId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "entryType", "amountPaisa", "balanceAfterPaisa", "referenceId", "operationId", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Shop operating expense restricted to Admin.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "amountPaisa": { "type": "integer" },
+        "recordedBy": { "type": "string" },
+        "expenseDate": { "type": "string" },
+        "operationId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "description", "amountPaisa", "recordedBy", "expenseDate", "operationId", "createdAt", "updatedAt"]
+    },
+    "DailyTotal": {
+      "title": "DailyTotal",
+      "description": "Daily rolled-up sales and expense totals.",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string" },
+        "salesPaisa": { "type": "integer" },
+        "paymentsPaisa": { "type": "integer" },
+        "expensesPaisa": { "type": "integer" },
+        "orderCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateKey", "salesPaisa", "paymentsPaisa", "expensesPaisa", "orderCount", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-scoped notification item.",
+      "type": "object",
+      "properties": {
+        "recipientUserId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "type": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUserId", "title", "body", "type", "read", "createdAt"]
+    },
+    "UserSession": {
+      "title": "UserSession",
+      "description": "Expiring heartbeat session record tracking device info and revocation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "appVersion": { "type": "string" },
+        "sessionStatus": { "type": "string", "enum": ["ACTIVE", "REVOKED"] },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "lastHeartbeatAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "deviceName", "appVersion", "sessionStatus", "startedAt", "lastHeartbeatAt", "expiresAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only security and business action audit record.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string" },
+        "action": { "type": "string" },
+        "targetPath": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "action", "targetPath", "summary", "createdAt"]
+    },
+    "ProcessedOperation": {
+      "title": "ProcessedOperation",
+      "description": "UUID idempotency marker preventing duplicate financial mutations.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string" },
+        "operationType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "operationType", "createdAt"]
+    },
+    "StockReviewFlag": {
+      "title": "StockReviewFlag",
+      "description": "Conflict review flag raised when offline sales drive stock below zero.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "variantId": { "type": "string" },
+        "reason": { "type": "string" },
+        "resolved": { "type": "boolean" },
+        "operationId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "reason", "resolved", "operationId", "createdAt"]
+    },
+    "CustomerCart": {
+      "title": "CustomerCart",
+      "description": "Owner-scoped persistent shopping cart document.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "itemsJson": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "itemsJson", "updatedAt"]
+    },
+    "CustomerAddress": {
+      "title": "CustomerAddress",
+      "description": "Owner-scoped saved delivery address.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "label": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "city": { "type": "string" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "label", "recipientName", "phone", "address", "city", "createdAt"]
+    },
+    "CustomerFavorite": {
+      "title": "CustomerFavorite",
+      "description": "Owner-scoped product favourite/wishlist entry.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "productId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "productId", "createdAt"]
+    },
+    "SupportRequest": {
+      "title": "SupportRequest",
+      "description": "Customer support inquiry managed and replied to by Admin.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS", "RESOLVED"] },
+        "adminReply": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "subject", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserRecord" }, "description": "User profiles and backend-controlled roles." },
+    "/admins/{adminId}": { "schema": { "$ref": "#/entities/AdminMarker" }, "description": "Trusted admin marker documents for role verification." },
+    "/shop/{docId}": { "schema": { "$ref": "#/entities/ShopConfig" }, "description": "Single-shop profile, settings, businessHours, and bootstrap lock." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Product categories." },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Public catalogue products without cost price." },
+    "/productPricing/{productId}": { "schema": { "$ref": "#/entities/ProductPricing" }, "description": "Restricted product cost prices." },
+    "/productVariants/{variantId}": { "schema": { "$ref": "#/entities/ProductVariant" }, "description": "Product variants." },
+    "/inventoryMovements/{movementId}": { "schema": { "$ref": "#/entities/InventoryMovement" }, "description": "Append-only stock movement ledger." },
+    "/sellers/{sellerId}": { "schema": { "$ref": "#/entities/Seller" }, "description": "Seller profiles and permissions." },
+    "/customers/{customerId}": { "schema": { "$ref": "#/entities/Customer" }, "description": "Private customer records." },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Shop orders." },
+    "/orderItems/{itemId}": { "schema": { "$ref": "#/entities/OrderItem" }, "description": "Order line items with saved cost snapshots." },
+    "/orderStatusEvents/{eventId}": { "schema": { "$ref": "#/entities/OrderStatusEvent" }, "description": "Append-only order status history." },
+    "/invoices/{invoiceId}": { "schema": { "$ref": "#/entities/Invoice" }, "description": "Immutable invoices." },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/Payment" }, "description": "Immutable payment entries." },
+    "/customerLedger/{entryId}": { "schema": { "$ref": "#/entities/CustomerLedgerEntry" }, "description": "Customer financial ledger." },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/Expense" }, "description": "Operating expenses." },
+    "/dailyTotals/{dateKey}": { "schema": { "$ref": "#/entities/DailyTotal" }, "description": "Daily rolled-up metrics." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "Scoped notifications." },
+    "/userSessions/{sessionId}": { "schema": { "$ref": "#/entities/UserSession" }, "description": "Heartbeat-based user sessions." },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Append-only audit trail." },
+    "/processedOperations/{operationId}": { "schema": { "$ref": "#/entities/ProcessedOperation" }, "description": "UUID idempotency markers." },
+    "/stockReviewFlags/{flagId}": { "schema": { "$ref": "#/entities/StockReviewFlag" }, "description": "Stock discrepancy review flags." },
+    "/customerCarts/{userId}": { "schema": { "$ref": "#/entities/CustomerCart" }, "description": "Persistent customer carts." },
+    "/customerAddresses/{addressId}": { "schema": { "$ref": "#/entities/CustomerAddress" }, "description": "Saved customer delivery addresses." },
+    "/customerFavorites/{favoriteId}": { "schema": { "$ref": "#/entities/CustomerFavorite" }, "description": "Saved customer favourites." },
+    "/supportRequests/{requestId}": { "schema": { "$ref": "#/entities/SupportRequest" }, "description": "Customer support inquiries and Admin replies." }
+  }
+}

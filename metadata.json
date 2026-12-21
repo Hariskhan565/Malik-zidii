@@ -1,0 +1,6 @@
+{
+  "name": "Malik Zidii",
+  "description": "Single-shop business management, POS, inventory, billing, and online ordering application for Malik Zidii.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

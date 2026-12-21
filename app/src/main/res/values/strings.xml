@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">Malik Zidii</string>
+    <string name="brand_tagline">Smart billing for every shop.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="signing_in">Signing in…</string>
+    <string name="sign_out">Sign out</string>
+    <string name="auth_security_note">Roles are verified strictly from the server. New Google accounts default to Customer access until promoted by the Admin.</string>
+    <string name="auth_error_missing_client_id">Google Sign-In configuration missing (default_web_client_id).</string>
+    <string name="auth_error_no_activity">Unable to launch Google Sign-In without an Activity context.</string>
+    <string name="auth_error_deactivated">This account has been deactivated by the shop administrator.</string>
+    <string name="role_admin">ADMIN</string>
+    <string name="role_seller">SELLER</string>
+    <string name="role_customer">CUSTOMER</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_products">Products</string>
+    <string name="nav_sellers">Sellers</string>
+    <string name="nav_sync">Sync</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_pos">POS</string>
+    <string name="nav_shop">Catalog</string>
+    <string name="nav_cart">Cart</string>
+    <string name="nav_profile">Account</string>
+    <string name="empty_products_title">No products yet</string>
+    <string name="empty_products_hint">Add your first item with SKU, cost price, selling price, and low-stock threshold.</string>
+    <string name="empty_sellers_title">No sellers assigned</string>
+    <string name="empty_sellers_hint">Assign staff permissions after they sign in with Google.</string>
+    <string name="empty_outbox_title">All operations synced</string>
+    <string name="empty_outbox_hint">Offline transactions are queued here with UUID idempotency keys.</string>
+    <string name="empty_orders_title">No orders yet</string>
+    <string name="empty_orders_hint">Orders placed by customers or POS billing appear here in real time.</string>
+    <string name="bootstrap_admin_title">Owner Bootstrap</string>
+    <string name="bootstrap_admin_desc">If this shop has not yet been initialized, the authorized owner email can claim the single-shop Admin seat once.</string>
+    <string name="bootstrap_admin_cta">Claim Owner Admin</string>
+    <string name="offline_ready_badge">Room Offline Ready</string>
+    <string name="currency_pkr">PKR</string>
+</resources>
